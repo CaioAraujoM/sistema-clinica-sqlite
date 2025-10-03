@@ -1,0 +1,67 @@
+import sqlite3  # Importa o SQLite, que é o banco de dados usado no projeto
+
+# Função para criar a tabela de pacientes
+def criar_tabela():
+    conexao = sqlite3.connect("clinica.db")  # Cria/abre o banco de dados chamado clinica.db
+    cursor = conexao.cursor()  # Cria o cursor para executar os comandos SQL
+    
+    # Cria a tabela "pacientes" caso ela ainda não exista
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS pacientes (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,  -- Identificador único do paciente
+            nome TEXT NOT NULL,                   -- Nome do paciente (não pode ser nulo)
+            idade INTEGER,                        -- Idade do paciente
+            cpf TEXT UNIQUE,                      -- CPF único
+            telefone TEXT                         -- Telefone do paciente
+        )
+    """)
+    
+    conexao.commit()  # Salva (confirma) as alterações no banco
+    conexao.close()   # Fecha a conexão com o banco
+
+# Função para adicionar um novo paciente
+def adicionar_paciente(nome, idade, cpf, telefone):
+    conexao = sqlite3.connect("clinica.db")
+    cursor = conexao.cursor()
+    
+    # Insere um novo paciente na tabela
+    cursor.execute("INSERT INTO pacientes (nome, idade, cpf, telefone) VALUES (?, ?, ?, ?)", 
+                   (nome, idade, cpf, telefone))
+    
+    conexao.commit()
+    conexao.close()
+
+# Função para listar todos os pacientes cadastrados
+def listar_pacientes():
+    conexao = sqlite3.connect("clinica.db")
+    cursor = conexao.cursor()
+    
+    # Seleciona todos os pacientes da tabela
+    cursor.execute("SELECT * FROM pacientes")
+    pacientes = cursor.fetchall()  # Retorna todos os registros encontrados
+    
+    conexao.close()
+    return pacientes
+
+# Função para atualizar dados de um paciente (por ID)
+def atualizar_paciente(id, nome, idade, cpf, telefone):
+    conexao = sqlite3.connect("clinica.db")
+    cursor = conexao.cursor()
+    
+    # Atualiza os dados do paciente escolhido
+    cursor.execute("UPDATE pacientes SET nome=?, idade=?, cpf=?, telefone=? WHERE id=?", 
+                   (nome, idade, cpf, telefone, id))
+    
+    conexao.commit()
+    conexao.close()
+
+# Função para deletar um paciente (por ID)
+def deletar_paciente(id):
+    conexao = sqlite3.connect("clinica.db")
+    cursor = conexao.cursor()
+    
+    # Deleta o paciente escolhido pelo ID
+    cursor.execute("DELETE FROM pacientes WHERE id=?", (id,))
+    
+    conexao.commit()
+    conexao.clese()
